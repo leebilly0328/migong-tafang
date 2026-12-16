@@ -1707,6 +1707,169 @@ canvas#board{box-shadow:0 0 0 1px rgba(201,162,74,.38),0 0 0 3px #0a121c,
   .records-bar{gap:2px 4px}
   .records-bar #startBtn,.records-bar #achOpenBtn,.records-bar #rankOpenBtn{padding:0 7px}
 }
+
+/* ===== 本轮：棋盘进/出口与路径感 / 顶部零值降噪+倒计时脉冲 /
+   技能冷却上填遮罩 / 塔卡买不起态 / 暂停·加速·卖塔收进棋盘右上角 ===== */
+/* 2a 未激活零值降饱和沉下去，金币/生命提亮放大，开始倒计时脉冲 */
+.hud .cell.zero{opacity:.46;filter:saturate(.22)}
+.hud .cell.zero .v{color:#8fa5b8!important;text-shadow:none}
+.hud .cell.zero .ic{color:#7d93a8!important}
+.hud .cell[data-k="gold"]{background:linear-gradient(180deg,rgba(255,201,40,.14),rgba(255,201,40,.03) 55%,rgba(0,0,0,.22))}
+.hud .cell[data-k="lives"]{background:linear-gradient(180deg,rgba(255,90,77,.13),rgba(255,90,77,.03) 55%,rgba(0,0,0,.22))}
+.hud .cell[data-k="gold"] .v,.hud .cell[data-k="lives"] .v{font-size:16.5px}
+.records-bar .rec.zero{opacity:.48;filter:saturate(.25)}
+.records-bar .rec.zero b{color:#8fa5b8!important;text-shadow:none}
+#startBtn.counting{animation:startCountPulse 1s ease-in-out infinite;
+  background-image:linear-gradient(90deg,rgba(255,255,255,.58) var(--auto-pct,0%),
+    rgba(255,255,255,.10) calc(var(--auto-pct,0%) + 7%),rgba(255,255,255,0) calc(var(--auto-pct,0%) + 12%)),
+    linear-gradient(180deg,#ff9c3f,#e86f12)}
+#startBtn.counting.urgent{animation-duration:.45s;
+  background-image:linear-gradient(90deg,rgba(255,255,255,.62) var(--auto-pct,0%),
+    rgba(255,255,255,.10) calc(var(--auto-pct,0%) + 7%),rgba(255,255,255,0) calc(var(--auto-pct,0%) + 12%)),
+    linear-gradient(180deg,#ff7a3f,#d94f12)}
+@keyframes startCountPulse{
+  0%{box-shadow:0 0 0 0 rgba(255,150,60,.55),0 4px 14px rgba(232,111,18,.45)}
+  70%{box-shadow:0 0 0 8px rgba(255,150,60,0),0 4px 14px rgba(232,111,18,.45)}
+  100%{box-shadow:0 0 0 0 rgba(255,150,60,0),0 4px 14px rgba(232,111,18,.45)}}
+/* 3a 技能冷却：自下而上填充遮罩（亮部=已恢复比例）+ 环形暗角，就绪高饱和脉冲 */
+.skill-btn>*{position:relative;z-index:1}
+.skill-btn .sk-dot{z-index:2}
+.skill-btn::before{background:
+  linear-gradient(to top,rgba(var(--sc),.36) 0,rgba(var(--sc),.36) calc((1 - var(--cd))*100%),
+    rgba(3,7,12,.70) calc((1 - var(--cd))*100%)),
+  conic-gradient(from -90deg,rgba(4,8,13,.45) calc(var(--cd)*1turn),transparent 0)}
+.skill-btn:disabled{opacity:.86}
+.skill-btn.cooling .sk-cd{color:#f2f8fd;text-shadow:0 1px 2px rgba(0,0,0,.9)}
+.skill-btn.ready{filter:none;opacity:1;
+  background:linear-gradient(180deg,rgba(var(--sc),.42),rgba(var(--sc),.16) 60%,rgba(19,30,44,.96));
+  animation:skillReadyPulse 1.15s ease-in-out infinite alternate}
+.skill-btn.ready .sk-name{color:#fff}
+.skill-btn.ready .sk-cd{color:#8ff0a4;font-weight:900}
+@keyframes skillReadyPulse{
+  from{box-shadow:0 0 0 1px rgba(var(--sc),.35),0 0 9px rgba(var(--sc),.30),inset 0 1px 0 rgba(255,255,255,.18)}
+  to{box-shadow:0 0 0 1px rgba(var(--sc),.65),0 0 20px rgba(var(--sc),.55),inset 0 1px 0 rgba(255,255,255,.28)}}
+/* 3b 塔卡买不起：整体压暗去色，价格红胶囊（预留内边距，切换不跳高） */
+.tower-btn .cost{padding:0 6px;border-radius:999px;border:1px solid transparent}
+.tower-btn.cant{opacity:.40;filter:saturate(.30) brightness(.78)}
+.tower-btn.cant img{filter:grayscale(.8) brightness(.85)}
+.tower-btn.cant .nm{color:#9db4c8}
+.tower-btn.cant .cost{color:#ff8d7e;background:rgba(255,90,77,.20);
+  border-color:rgba(255,120,100,.55);text-shadow:none}
+/* 3c 棋盘右上角小工具条：暂停/2×加速/卖塔，半透明玻璃贴顶部边框带 */
+.board-tools{position:absolute;top:8px;right:10px;z-index:5;display:flex;gap:6px}
+.board-tools #pauseBtn,.board-tools #speedBtn,.board-tools #sellBtn{flex:none;width:auto}
+.board-tools button.btn{flex:none;position:relative;min-height:36px;height:36px;
+  padding:0 11px;border-radius:10px;font-size:12.5px;font-weight:800;white-space:nowrap;
+  color:#e6f2fb;background:linear-gradient(180deg,rgba(38,56,76,.88),rgba(16,26,38,.88));
+  border:1px solid rgba(140,180,215,.45);backdrop-filter:blur(6px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.45)}
+.board-tools button.btn::after{content:"";position:absolute;inset:-5px -2px;border-radius:12px}
+.board-tools button.btn:disabled{opacity:.42;filter:saturate(.4)}
+.board-tools #sellBtn.armed{border-color:#ff8d7e;color:#ffe3d9;
+  background:linear-gradient(180deg,rgba(122,44,32,.92),rgba(74,26,18,.92))}
+/* 撤销胶囊让位给工具条，改贴左上角边框带 */
+.undo-chip{left:10px;right:auto;top:8px}
+/* 底部只留重开+开关一行：热区拉满、防误触间距 */
+.controls .btn-row{gap:7px}
+@media(max-width:768px){
+  .hud .cell[data-k="gold"] .v,.hud .cell[data-k="lives"] .v{font-size:15px}
+  .board-tools{top:2px;right:5px;gap:5px}
+  .board-tools button.btn{min-height:24px;height:24px;padding:0 8px;
+    font-size:11px;line-height:1;border-radius:8px}
+  .board-tools button.btn::after{inset:-8px -2px} /* 视觉24px贴边框带，热区40px */
+  .undo-chip{left:5px;right:auto;top:3px}
+  /* 操作行/选塔区间距防误触（技能与升级卖掉之间留呼吸） */
+  .action-row{gap:7px}
+  .skill-bar{gap:5px}
+  .picker{gap:5px}
+  /* 底部开关行：44px 热区，整行结束在悬浮工具栏上方，
+     页底另留安全边距（.wrap padding-bottom 已含 safe-area） */
+  .controls{padding:6px;gap:0}
+  .controls .btn{min-height:44px;font-size:12.5px;border-radius:10px}
+  #restartBtn{flex:1.2 1 0!important;min-height:44px;font-size:12.5px}
+  #muteBtn,#musicBtn,#vibBtn{flex:1 1 0;min-height:44px;font-size:12px}
+  .msg{margin-bottom:2px}
+}
+@media(prefers-reduced-motion:reduce){
+  #startBtn.counting,.skill-btn.ready{animation:none}
+}
+
+/* ===== 本轮：按效果图重排顶栏/底部 + 深石板蓝棋盘 =====
+   音效/音乐/震动/重开收进顶部信息行小图标，底部不再有大开关行，
+   只留属性读数 + 干净安全区；怪物/防御塔立绘与数值完全不变。 */
+.top-toggles{display:flex;gap:6px;flex:none;margin-left:2px}
+.tg-btn{appearance:none;position:relative;cursor:pointer;font-family:inherit;min-height:0;
+  width:40px;height:40px;padding:3px 0 2px;border-radius:11px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  color:#cfe6f5;background:linear-gradient(165deg,rgba(74,98,124,.55),rgba(16,26,38,.88));
+  border:1px solid rgba(148,190,226,.42);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 5px rgba(0,0,0,.5),0 4px 11px rgba(0,0,0,.42);
+  transition:filter .15s,transform .08s,color .15s,border-color .15s}
+.tg-btn svg{width:17px;height:17px;display:block}
+.tg-btn .tg-label{font-size:9px;font-weight:700;line-height:1;letter-spacing:.06em;color:#9db4c8}
+.tg-btn:active{transform:scale(.94)}
+.tg-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@media(hover:hover){.tg-btn:hover{filter:brightness(1.14)}}
+/* 关：图标沉下去 + 斜杠，一眼分辨开关态 */
+.tg-btn.off{color:#5f7488;border-color:rgba(110,134,156,.30)}
+.tg-btn.off .tg-label{color:#54687e}
+.tg-btn.off::after{content:"";position:absolute;left:6px;right:6px;top:50%;height:2px;
+  border-radius:2px;background:rgba(255,120,100,.85);transform:rotate(-38deg);
+  box-shadow:0 0 6px rgba(255,90,77,.5)}
+/* 重开待确认：红闪（文案走 aria-label + 状态行提示） */
+#restartBtn.armed{color:#ffe3d9;border-color:#ff8d7e;
+  background:linear-gradient(180deg,rgba(150,52,40,.95),rgba(96,32,24,.95));
+  animation:sellWarn .8s ease-in-out infinite alternate}
+.hud .v .cur{font-size:.78em;margin-right:1px;opacity:.85}
+@media(max-width:768px){
+  /* 顶栏两行紧凑（效果图式）：左 版本/最高分，中 橙色大开始，
+     成就/排行榜方块，右 2×2 小图标开关；资源条在其下 */
+  .records-bar{display:grid;align-items:stretch;
+    grid-template-columns:auto minmax(0,1fr) auto auto auto;
+    grid-template-areas:"ver start ach rank tog" "best start ach rank tog";
+    gap:1px 6px;margin:0 6px 4px;padding:6px 8px;border-radius:13px}
+  .ver-corner{grid-area:ver;flex-direction:row;align-items:baseline;gap:5px;align-self:end}
+  .ver-corner .v{font-size:11px}
+  .ver-corner .by{font-size:9.5px}
+  .records-bar .rec-best{grid-area:best;align-self:start;font-size:10.5px}
+  .records-bar .rec-best b{font-size:13.5px}
+  .records-bar #startBtn{grid-area:start;height:auto;min-height:52px;margin-left:0;
+    border-radius:13px;font-size:16px;font-weight:900;padding:0 10px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 18px rgba(255,138,42,.38)}
+  .records-bar #startBtn.running{font-size:13px}
+  .records-bar #achOpenBtn{grid-area:ach;height:auto;min-height:52px;border-radius:13px;
+    flex-direction:column;gap:1px;padding:0 9px;font-size:11.5px;line-height:1.25}
+  .records-bar #achOpenBtn #achCount{font-family:Orbitron,"Noto Sans SC",sans-serif;
+    font-size:11px;color:var(--gold)}
+  .records-bar #rankOpenBtn{grid-area:rank;height:auto;min-height:52px;border-radius:13px;
+    padding:0 9px;font-size:11.5px}
+  .top-toggles{grid-area:tog;display:grid;margin-left:0;
+    grid-template-columns:repeat(2,27px);grid-template-rows:repeat(2,27px);gap:3px}
+  .tg-btn{width:27px;height:27px;padding:0;border-radius:8px}
+  .tg-btn svg{width:15px;height:15px}
+  .tg-btn .tg-label{display:none}
+  .tg-btn::after{inset:-6px} /* 热区扩到约 39px，视觉仍是小图标 */
+  .tg-btn.off::after{inset:auto;left:4px;right:4px;top:50%}
+  /* 棋盘右上角三胶囊：深色玻璃 + 1px 高光边，贴顶部边框带 */
+  .board-tools{top:3px;right:6px;gap:5px}
+  .board-tools button.btn{min-height:27px;height:27px;padding:0 9px;font-size:11.5px;
+    border-radius:9px;border-color:rgba(190,225,250,.55)}
+  /* 技能+升级/卖掉行略抬高，塔卡图标略放大（立绘不变） */
+  .skill-btn{height:46px;min-height:46px}
+  .sel-actions button.btn{height:46px;min-height:46px}
+  .tower-btn img{width:30px;height:30px}
+  /* 底部：状态行收成细条，其下整段干净安全区 */
+  .msg{margin-bottom:0}
+}
+@media(max-width:380px){
+  .records-bar{gap:1px 4px;padding:5px 6px}
+  .records-bar #startBtn{font-size:14.5px;padding:0 6px}
+  .records-bar #achOpenBtn,.records-bar #rankOpenBtn{padding:0 7px;font-size:11px}
+  .top-toggles{grid-template-columns:repeat(2,25px);grid-template-rows:repeat(2,25px)}
+  .tg-btn{width:25px;height:25px}
+  .ver-corner .by{display:none}
+}
+@media(prefers-reduced-motion:reduce){#restartBtn.armed{animation:none}.tg-btn{transition:none}}
 </style>
 </head>
 <body>
@@ -1721,7 +1884,7 @@ canvas#board{box-shadow:0 0 0 1px rgba(201,162,74,.38),0 0 0 3px #0a121c,
   <div class="panel records-bar" aria-label="历史纪录">
     <span class="ver-corner" aria-label="版本 2.0，作者 Billy"><span class="v">2.0</span><span class="by">by Billy</span></span>
     <span class="rec-title">历史纪录</span>
-    <span class="rec">最高分 <b class="gold" id="recBest">0</b></span>
+    <span class="rec rec-best">最高分 <b class="gold" id="recBest">0</b></span>
     <span class="rec rec-survive">最长存活 <b class="cyan" id="recTime">0s</b></span>
     <span class="rec hide-sm">最高击杀 <b id="recBestKills">0</b></span>
     <span class="rec rec-total">总击杀 <b id="recTotalKills">0</b></span>
@@ -1729,13 +1892,19 @@ canvas#board{box-shadow:0 0 0 1px rgba(201,162,74,.38),0 0 0 3px #0a121c,
     <button class="btn primary" id="startBtn" type="button">▶ 开始</button>
     <button id="achOpenBtn" type="button">成就 <span id="achCount">0/33</span></button>
     <button id="rankOpenBtn" type="button">排行榜</button>
+    <div class="top-toggles" role="group" aria-label="快捷开关">
+      <button class="tg-btn" id="restartBtn" type="button" aria-pressed="false" aria-label="重开" title="重开"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/></svg><span class="tg-label">重开</span></button>
+      <button class="tg-btn" id="muteBtn" type="button" aria-pressed="true" aria-label="音效开关" title="音效"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="M14.5 9.5a4 4 0 0 1 0 5M17 7a7.5 7.5 0 0 1 0 10"/></svg><span class="tg-label">音效</span></button>
+      <button class="tg-btn" id="musicBtn" type="button" aria-pressed="true" aria-label="音乐开关" title="音乐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg><span class="tg-label">音乐</span></button>
+      <button class="tg-btn" id="vibBtn" type="button" aria-pressed="true" aria-label="震动开关" title="震动"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 8v8M19.5 8v8"/></svg><span class="tg-label">震动</span></button>
+    </div>
   </div>
 
   <div class="game">
     <div class="board-col">
       <div class="panel hud" aria-label="战况">
         <div class="cell" data-k="score" title="得分"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l2.5 5.2 5.7.7-4.2 4 1.1 5.6L12 16.4l-5.1 2.7L8 13.5 3.8 9.5l5.7-.7z"/></svg></span><span class="k">得分</span><span class="v score" id="hudScore">0</span></div>
-        <div class="cell" data-k="gold" title="金币"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2v9.6M15 9.3c-.6-.9-1.7-1.4-3-1.4-1.7 0-3 .9-3 2.1 0 2.9 6 1.6 6 4 0 1.2-1.3 2.1-3 2.1-1.3 0-2.4-.5-3-1.5"/></svg></span><span class="k">金币</span><span class="v gold" id="hudGold">220</span></div>
+        <div class="cell" data-k="gold" title="金币"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2v9.6M15 9.3c-.6-.9-1.7-1.4-3-1.4-1.7 0-3 .9-3 2.1 0 2.9 6 1.6 6 4 0 1.2-1.3 2.1-3 2.1-1.3 0-2.4-.5-3-1.5"/></svg></span><span class="k">金币</span><span class="v gold"><span class="cur">$</span><span id="hudGold">220</span></span></div>
         <div class="cell" data-k="lives" title="生命"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4C12 20.4 4.2 15.2 4.2 9.7 4.2 6.9 6.3 5 8.6 5c1.5 0 2.8.8 3.4 2 .6-1.2 1.9-2 3.4-2 2.3 0 4.4 1.9 4.4 4.7 0 5.5-7.8 10.7-7.8 10.7z"/></svg></span><span class="k">生命</span><span class="v life" id="hudLives">5</span></div>
         <div class="cell" data-k="time" title="存活时间"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12.6" r="7.8"/><path d="M12 8.4v4.4l3 1.9M9.4 2.8h5.2"/></svg></span><span class="k">存活</span><span class="v" id="hudTime">0</span><span class="unit">s</span></div>
         <div class="cell" data-k="kills" title="击杀"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a6.8 6.8 0 0 0-6.8 6.8c0 2.5 1.3 4.3 2.9 5.3V19h7.8v-3.7c1.6-1 2.9-2.8 2.9-5.3A6.8 6.8 0 0 0 12 3.2z"/><circle cx="9.4" cy="10.8" r="1.25" fill="currentColor" stroke="none"/><circle cx="14.6" cy="10.8" r="1.25" fill="currentColor" stroke="none"/><path d="M10.2 19v-2.4M13.8 19v-2.4"/></svg></span><span class="k">击杀</span><span class="v" id="hudKills">0</span></div>
@@ -1745,6 +1914,11 @@ canvas#board{box-shadow:0 0 0 1px rgba(201,162,74,.38),0 0 0 3px #0a121c,
       <canvas id="board" width="660" height="660" aria-label="带科幻边框的 12×12 无限塔防棋盘：橙色出生门在左边框对齐第 5 行，蓝色终点门在右边框对齐第 10 行，边框区域不可放塔"></canvas>
       <div class="boss-banner" id="bossBanner" role="alert" aria-live="assertive"><span id="bossBannerText">万象巨兽·霸主来袭</span><span class="sub" id="bossBannerSub">末日泰坦 · 集中火力</span></div>
       <div class="combo-banner" id="comboBanner" aria-hidden="true"></div>
+      <div class="board-tools" role="group" aria-label="战斗工具">
+        <button class="btn" id="pauseBtn" type="button" aria-pressed="false" aria-label="暂停或继续">暂停</button>
+        <button class="btn" id="speedBtn" type="button" aria-pressed="false" aria-label="二倍加速开关">2×加速</button>
+        <button class="btn" id="sellBtn" type="button" aria-pressed="false" aria-label="卖塔模式开关">卖塔</button>
+      </div>
       <button class="undo-chip hidden" id="undoBtn" type="button" aria-label="撤销上一步放塔，全额退款"><span class="undo-ic" aria-hidden="true">↩</span>撤销 <b id="undoAmt"></b><span class="undo-bar"><i id="undoBarFill"></i></span></button>
       <div class="branch-pick" id="branchPick" role="group" aria-label="Lv.4 分支进化：点塔旁分支卡片选择，点别处取消">
         <div class="branch-dim" aria-hidden="true"></div>
@@ -1818,20 +1992,6 @@ canvas#board{box-shadow:0 0 0 1px rgba(201,162,74,.38),0 0 0 3px #0a121c,
           <button class="tower-btn" data-tower="quake" aria-pressed="false"><img src="data:image/webp;base64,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" alt="地震塔"><span class="nm">地震塔</span><span class="cost">$130</span><span class="role">范围群伤</span></button>
         </div>
         <div class="tower-detail" id="towerDetail" aria-live="polite"></div>
-      </div>
-
-      <div class="panel controls">
-        <div class="btn-row">
-          <button class="btn" id="pauseBtn" aria-pressed="false">暂停</button>
-          <button class="btn" id="speedBtn" aria-pressed="false">2× 加速</button>
-          <button class="btn" id="sellBtn" aria-pressed="false">卖塔模式</button>
-        </div>
-        <div class="btn-row">
-          <button class="btn" id="restartBtn" aria-pressed="false" style="flex:1.25">重开</button>
-          <button class="btn" id="muteBtn" aria-pressed="false" aria-label="音效开关">音效开</button>
-          <button class="btn" id="musicBtn" aria-pressed="false" aria-label="音乐开关">音乐开</button>
-          <button class="btn" id="vibBtn" aria-pressed="true" aria-label="震动开关">震动开</button>
-        </div>
         <p class="keys-hint">键盘 1–6 选塔 · Q/W/E 技能 · 空格 开始/暂停 · U 撤销放塔 · Esc 取消瞄准/退出连放</p>
       </div>
 
@@ -4006,6 +4166,11 @@ function refreshRecords(){
   recTotalKills.textContent=save.totalKills;
   recGames.textContent=save.games;
   achCount.textContent=achUnlockedCount()+"/"+ACHIEVEMENTS.length;
+  recBest.parentNode.classList.toggle("zero",!save.bestScore);
+  recTime.parentNode.classList.toggle("zero",save.bestTime<1);
+  recBestKills.parentNode.classList.toggle("zero",!save.bestKills);
+  recTotalKills.parentNode.classList.toggle("zero",!save.totalKills);
+  recGames.parentNode.classList.toggle("zero",!save.games);
   document.documentElement.style.setProperty("--title-color",currentTitle().color);
 var rb=document.getElementById("rankOpenBtn");
 if(rb) rb.textContent=gameMode==="daily"?"每日挑战中":"排行榜";
@@ -4097,6 +4262,10 @@ function animateHudNumber(el,from,to){
   requestAnimationFrame(step);
 }
 function refreshBossHud(){
+  /* 未激活零值降噪：得分/存活/击杀为 0 时整格降饱和，金币/生命/开始按钮唱主角 */
+  hudScore.parentNode.classList.toggle("zero",score===0);
+  hudTime.parentNode.classList.toggle("zero",Math.floor(elapsed)===0);
+  hudKills.parentNode.classList.toggle("zero",kills===0);
   var remain=Math.max(0,nextBossAt-elapsed);
   hudBoss.textContent=gameOver?"—":Math.ceil(remain)+"s";
   bossCell.classList.toggle("soon",!!running&&remain<=10&&remain>5);
@@ -4128,6 +4297,7 @@ function refreshHud(){
     b.disabled=gameOver;
     var cant=gold<TOWERS[type].cost;
     b.classList.toggle("cant",cant);
+    b.title=cant?("金币不足，还差 $"+(TOWERS[type].cost-gold)):TOWERS[type].name+" $"+TOWERS[type].cost;
     /* 刚从买不起变买得起：卡片辉光脉冲提示一次 */
     if(prevCant[type]===true&&!cant) restartAnim(b,"afford-pop",700);
     prevCant[type]=cant;
@@ -4373,6 +4543,7 @@ function refreshSkillBar(){
     if(!btn._cdEl) btn._cdEl=btn.querySelector(".sk-cd");
     var cdEl=btn._cdEl;
     if(cdEl&&cdEl.textContent!==label) cdEl.textContent=label;
+    btn.classList.toggle("cooling",cd>0);
     btn.classList.toggle("ready",ready&&running&&!gameOver&&!paused);
     btn.classList.toggle("aiming",id==="meteor"&&meteorAiming);
     btn.classList.toggle("active-fx",id==="frenzy"&&now<frenzyUntil);
@@ -4561,6 +4732,7 @@ var startShownSec=-1;
 function refreshStartBtn(){
   var counting=autoStartT!=null&&!running&&!gameOver;
   startBtn.classList.toggle("counting",counting);
+  startBtn.classList.toggle("urgent",counting&&autoStartT<=3); /* 最后 3 秒加速脉冲 */
   startBtn.classList.toggle("running",running&&!gameOver);
   if(counting){
     startBtn.style.setProperty("--auto-pct",
@@ -4752,7 +4924,7 @@ function syncSelection(){
   document.body.classList.toggle("mode-build",building&&!sellMode);
   sellBtn.setAttribute("aria-pressed",sellMode?"true":"false");
   sellBtn.classList.toggle("armed",sellMode); /* 卖塔模式：红色警示边框+呼吸辉光 */
-  sellBtn.textContent=sellMode?"卖塔模式 · 开":"卖塔模式";
+  sellBtn.textContent=sellMode?"卖塔·开":"卖塔";
 }
 function reset(){
 if(gameMode==="daily"&&dailyDate&&dailyDate!==todayStr()) dailyDate=todayStr();
@@ -4765,7 +4937,7 @@ runStats=freshRunStats(); runUnlocked=[]; runRecorded=false; lastRankInfo=null;
   disarmSell();
   /* 按钮状态与对局状态一起复位：暂停/加速文案与激活态不残留到新局 */
   pauseBtn.textContent="暂停"; pauseBtn.setAttribute("aria-pressed","false"); pauseBtn.classList.remove("on");
-  speedBtn.textContent="2× 加速"; speedBtn.setAttribute("aria-pressed","false"); speedBtn.classList.remove("on");
+  speedBtn.textContent="2×加速"; speedBtn.setAttribute("aria-pressed","false"); speedBtn.classList.remove("on");
   pauseOverlay.classList.remove("show");
   towers={}; enemies=[]; projectiles=[]; poisonZones=[]; effects=[]; hover=null; now=0; selectedCell=null;
   particles=[]; floatTexts=[]; shake=0; corpses=[];
@@ -4787,7 +4959,7 @@ runStats=freshRunStats(); runUnlocked=[]; runRecorded=false; lastRankInfo=null;
   bossBanner.classList.remove("show");
   disarmRestart();
   pauseBtn.textContent="暂停"; pauseBtn.setAttribute("aria-pressed","false"); pauseBtn.classList.remove("on");
-  speedBtn.textContent="2× 加速"; speedBtn.setAttribute("aria-pressed","false"); speedBtn.classList.remove("on");
+  speedBtn.textContent="2×加速"; speedBtn.setAttribute("aria-pressed","false"); speedBtn.classList.remove("on");
   overlay.classList.remove("show");
   syncBgm(); /* 重开不断音乐：正播着保持播，暂停中重开则恢复播；游戏结束后再来一局 bgmWanted 为假，不会误播 */
   runStartRecords={score:save.bestScore,kills:save.bestKills,time:save.bestTime};
@@ -6493,6 +6665,86 @@ function drawGroundLights(){
   ctx.restore();
 }
 
+/* 进/出口与路径感：入口橙光呼吸门框+向右流动箭头+「入口」签，
+   出口蓝光门框+流出箭头+「终点」签与警示三角；当前路线以低亮
+   走廊+流动光点铺在地砖层（塔/敌之下），开局一眼知来去方向。
+   纯视觉，不动坐标/寻路/数值。 */
+function drawGateAndPath(t){
+  var spawnY=OY+(SPAWN.y+0.5)*CELL, goalY=OY+(GOAL.y+0.5)*CELL;
+  var breathe=REDUCED_MOTION?0.65:(0.5+0.5*Math.sin(t*2.6));
+  /* 路线走廊 + 流动光点（沿 routeCache 中心线，入→出方向流动） */
+  if(routeCache&&routeCache.length){
+    ctx.save(); ctx.lineCap="round"; ctx.lineJoin="round";
+    ctx.beginPath(); ctx.moveTo(12,spawnY);
+    for(var ri=0;ri<routeCache.length;ri++){
+      var rp=center(routeCache[ri]); ctx.lineTo(rp.x,rp.y);
+    }
+    ctx.lineTo(W-12,goalY);
+    ctx.strokeStyle="rgba(255,190,110,.06)"; ctx.lineWidth=15; ctx.stroke();
+    ctx.strokeStyle="rgba(255,210,150,.45)"; ctx.lineWidth=3.4;
+    ctx.setLineDash([0.1,14]);
+    ctx.lineDashOffset=REDUCED_MOTION?0:(-t*38);
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.restore();
+  }
+  function spill(x,y,rgb,a){
+    var g=ctx.createRadialGradient(x,y,2,x,y,78);
+    g.addColorStop(0,"rgba("+rgb+","+a+")");
+    g.addColorStop(1,"rgba("+rgb+",0)");
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,78,0,7); ctx.fill();
+  }
+  spill(OX+4,spawnY,"255,138,42",0.17+0.11*breathe);
+  spill(OX+BOARD-4,goalY,"79,216,242",0.14+0.09*breathe);
+  function gateFrame(x,y,rgb){
+    ctx.strokeStyle="rgba(2,6,11,.65)"; ctx.lineWidth=5;
+    roundRectPath(x,y-37,FRAME-6,74,9); ctx.stroke();
+    ctx.strokeStyle="rgba("+rgb+","+(0.55+0.40*breathe)+")"; ctx.lineWidth=2.4;
+    roundRectPath(x,y-37,FRAME-6,74,9); ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,"+(0.20+0.25*breathe)+")"; ctx.lineWidth=1;
+    roundRectPath(x+3,y-34,FRAME-12,68,7); ctx.stroke();
+  }
+  gateFrame(3,spawnY,"255,150,60");
+  gateFrame(W-FRAME+3,goalY,"96,220,255");
+  function chevrons(cx,cy,rgb){
+    ctx.lineCap="round"; ctx.lineJoin="round";
+    for(var ci=0;ci<3;ci++){
+      var ph=REDUCED_MOTION?(0.22+ci*0.28):(((t*0.85)+ci/3)%1);
+      var cx2=cx+(ph-0.5)*26, al=Math.sin(ph*Math.PI);
+      ctx.strokeStyle="rgba(2,6,11,"+(0.45*al)+")"; ctx.lineWidth=5.4;
+      ctx.beginPath();
+      ctx.moveTo(cx2-5,cy-10); ctx.lineTo(cx2+5,cy); ctx.lineTo(cx2-5,cy+10); ctx.stroke();
+      ctx.strokeStyle="rgba("+rgb+","+(0.92*al)+")"; ctx.lineWidth=3;
+      ctx.beginPath();
+      ctx.moveTo(cx2-5,cy-10); ctx.lineTo(cx2+5,cy); ctx.lineTo(cx2-5,cy+10); ctx.stroke();
+    }
+    ctx.lineCap="butt"; ctx.lineJoin="miter";
+  }
+  chevrons(FRAME/2,spawnY,"255,176,92");
+  chevrons(W-FRAME/2,goalY,"150,232,255");
+  function gateLabel(cx,cy,text,rgb,fg){
+    ctx.fillStyle="rgba(7,13,20,.82)";
+    roundRectPath(cx-18,cy-9,36,18,9); ctx.fill();
+    ctx.strokeStyle="rgba("+rgb+",.85)"; ctx.lineWidth=1.2;
+    roundRectPath(cx-18,cy-9,36,18,9); ctx.stroke();
+    ctx.fillStyle=fg; ctx.font="900 11px 'Noto Sans SC',sans-serif";
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(text,cx,cy+0.5);
+  }
+  gateLabel(FRAME/2,spawnY-50,"入口","255,150,60","#ffc38a");
+  gateLabel(W-FRAME/2,goalY-50,"终点","96,220,255","#bdefff");
+  /* 出口警示三角（终点下方边框带内） */
+  var wx=W-FRAME/2, wy=goalY+52;
+  ctx.fillStyle="rgba(7,13,20,.78)";
+  ctx.beginPath(); ctx.arc(wx,wy,10,0,7); ctx.fill();
+  ctx.strokeStyle="rgba(255,201,40,"+(0.65+0.35*breathe)+")"; ctx.lineWidth=1.8;
+  ctx.lineJoin="round";
+  ctx.beginPath();
+  ctx.moveTo(wx,wy-7); ctx.lineTo(wx+6.5,wy+5); ctx.lineTo(wx-6.5,wy+5);
+  ctx.closePath(); ctx.stroke(); ctx.lineJoin="miter";
+  ctx.fillStyle="#ffd94d"; ctx.font="900 9px sans-serif";
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText("!",wx,wy+1.5);
+}
 function draw(){
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle="#141a21"; ctx.fillRect(0,0,W,H); /* 震屏露边时的底色 */
@@ -6518,7 +6770,7 @@ function draw(){
     var sws=[sfX,sbX,sfX], shs=[sfY,sbY,sfY];
     /* 战场层级：底板整体压暗降饱和，外框与网格退到背景，
        炮塔/敌人/弹道（之后绘制）成为画面最亮层 */
-    if(FILTER_OK) ctx.filter="brightness(.74) saturate(.76) contrast(.94)";
+    if(FILTER_OK) ctx.filter="brightness(.65) saturate(.58) contrast(.92)"; /* 底格再压暗去色，电路/压纹退后 */
     for(var my=0;my<3;my++)for(var mx=0;mx<3;mx++)
       ctx.drawImage(mapImg,sxs[mx],sys[my],sws[mx],shs[my],dxs[mx],dys[my],dws[mx],dhs[my]);
     if(FILTER_OK) ctx.filter="none";
@@ -6530,8 +6782,10 @@ function draw(){
      只在内棋盘叠一层方向性环境光（左上微亮、右下渐暗 + 轻暗角），
      边框保持原图质感；塔与敌人在这层之后绘制，始终压在光影之上。
      格子位置反馈只保留 hover 高亮与选中塔的射程环。 */
-  /* 空地克制：内棋盘再压一层冷暗罩，逐砖纹路/圆点沉下去 */
-  ctx.fillStyle="rgba(5,11,18,.30)"; ctx.fillRect(OX,OY,BOARD,BOARD);
+  /* 深石板蓝地砖：蓝灰罩压住逐砖电路/倒角纹理，格面统一成
+     效果图的深石板蓝，炮塔/敌人/弹道在其上成为最亮层 */
+  ctx.fillStyle="rgba(14,32,54,.46)"; ctx.fillRect(OX,OY,BOARD,BOARD);
+  ctx.fillStyle="rgba(38,78,128,.10)"; ctx.fillRect(OX,OY,BOARD,BOARD);
   var amb=ctx.createLinearGradient(OX,OY,OX+BOARD,OY+BOARD);
   amb.addColorStop(0,"rgba(170,220,255,.035)");
   amb.addColorStop(0.45,"rgba(120,170,220,.012)");
@@ -6548,9 +6802,21 @@ function draw(){
   centerGlow.addColorStop(1,"rgba(150,200,240,0)");
   ctx.fillStyle=centerGlow; ctx.fillRect(OX,OY,BOARD,BOARD);
   /* PBR 材质层：预渲染地砖倒角/划痕/电路光槽/AO，一次贴图 */
-  ctx.globalAlpha=0.52; /* 材质纹路减半：倒角/划痕/电路只留若隐若现 */
+  ctx.globalAlpha=0.30; /* 材质纹路再减：倒角/划痕/电路只留若隐若现，底格不抢戏 */
   ctx.drawImage(getBoardMaterialOverlay(),0,0,W,H);
   ctx.globalAlpha=1;
+  /* 干净格线：纹理压暗后单独补一层低对比格线+顶部高光，边界仍一眼可读 */
+  ctx.lineWidth=1;
+  for(var gi=0;gi<=COLS;gi++){
+    ctx.strokeStyle="rgba(2,6,11,.42)";
+    ctx.beginPath(); ctx.moveTo(OX+gi*CELL+.5,OY); ctx.lineTo(OX+gi*CELL+.5,OY+BOARD); ctx.stroke();
+    ctx.strokeStyle="rgba(185,222,248,.10)";
+    ctx.beginPath(); ctx.moveTo(OX+gi*CELL+1.5,OY); ctx.lineTo(OX+gi*CELL+1.5,OY+BOARD); ctx.stroke();
+    ctx.strokeStyle="rgba(2,6,11,.42)";
+    ctx.beginPath(); ctx.moveTo(OX,OY+gi*CELL+.5); ctx.lineTo(OX+BOARD,OY+gi*CELL+.5); ctx.stroke();
+    ctx.strokeStyle="rgba(185,222,248,.10)";
+    ctx.beginPath(); ctx.moveTo(OX,OY+gi*CELL+1.5); ctx.lineTo(OX+BOARD,OY+gi*CELL+1.5); ctx.stroke();
+  }
   /* 爆炸/电弧/炮口火光照亮地砖，再压平台厚度层（内沿影/侧壁） */
   drawGroundLights();
   ctx.globalAlpha=0.78;
@@ -6618,8 +6884,8 @@ function draw(){
       ctx.beginPath(); ctx.arc(sparkX,sparkY,1.5,0,7); ctx.fill();
     }
   }
-  /* 出生/终点大门只以边框立绘呈现：不叠脉冲环、柔光、箭头或标签。
-     怪物从左边框大门中心走出、从右边框大门中心走出（见 SPAWN/GOAL 虚拟格）。 */
+  /* 进/出口强化 + 路径走廊（地砖层，实体之下） */
+  drawGateAndPath(gateT);
   /* 选中塔射程圈（塔种色）先铺在地面层，塔身/敌人压在其上 */
   var selTw=selectedCell?towers[selectedCell]:null;
   if(selTw&&!gameOver){
@@ -6917,14 +7183,7 @@ function draw(){
       dropY=-Math.sin(bounceP*Math.PI)*3.5*(1-bounceP);
     }
     /* 投影由 drawTowerBase 统一绘制（台阶底座 + 右下拉长投影） */
-    /* 等级视觉：底座上漆的等级色环（实体涂装），Lv4 黄铜环 */
-    if(tw.level>=2){
-      var lvRgb=tw.level>=4?"201,162,64":RANGE_RGB[tw.type];
-      ctx.strokeStyle="rgba(8,12,16,.55)"; ctx.lineWidth=3.6;
-      ctx.beginPath(); ctx.ellipse(c.x,c.y+CELL*0.37,CELL*0.47,CELL*0.20,0,0,7); ctx.stroke();
-      ctx.strokeStyle="rgba("+lvRgb+",.85)"; ctx.lineWidth=2.1;
-      ctx.beginPath(); ctx.ellipse(c.x,c.y+CELL*0.37,CELL*0.47,CELL*0.20,0,0,7); ctx.stroke();
-    }
+    /* 升级后不画塔底黄色椭圆光环；等级圆点保留（见塔绘制末尾） */
     /* 固定底座（不随炮塔旋转/后坐，只随放塔落下） */
     drawTowerBase(c,tw,dropY);
     var recoilP=tw.recoil>0?tw.recoil/RECOIL_TIME:0;
@@ -6979,7 +7238,7 @@ function draw(){
       drawTowerGlyph(tw.type,{x:0,y:0},t.dark);
     }
     ctx.restore();
-    /* 选中标记（底座光圈+四角括号）在全部塔绘制后统一补画，不再用黄色方框 */
+    /* 等级圆点（保留）：底座下方小胶囊内逐级黄点 */
     var pipW=tw.level*10+5;
     ctx.fillStyle="rgba(6,11,17,.78)";
     roundRectPath(c.x-pipW/2,ty+CELL-12.5,pipW,10.5,5.2); ctx.fill();
@@ -6988,21 +7247,6 @@ function draw(){
     for(var pi=0;pi<tw.level;pi++){
       ctx.fillStyle=tw.level>=4?"#ffe27a":"#ffd94d"; ctx.strokeStyle="rgba(60,40,0,.9)"; ctx.lineWidth=0.9;
       ctx.beginPath(); ctx.arc(c.x-(tw.level-1)*5+pi*10,ty+CELL-7.2,3.1,0,7); ctx.fill(); ctx.stroke();
-    }
-    if(tw.level>=4){
-      /* Lv4 黄铜座圈 + 四颗铆钉（实体涂装，不再有环绕光粒） */
-      ctx.strokeStyle="rgba(201,162,64,.9)"; ctx.lineWidth=2.4;
-      ctx.beginPath(); ctx.ellipse(c.x,c.y+14,27,11,0,0,7); ctx.stroke();
-      ctx.strokeStyle="rgba(90,66,24,.8)"; ctx.lineWidth=1;
-      ctx.beginPath(); ctx.ellipse(c.x,c.y+14,23.5,9.2,0,0,7); ctx.stroke();
-      for(var oi=0;oi<4;oi++){
-        var oa=oi/4*Math.PI*2+0.4;
-        var ox2=c.x+Math.cos(oa)*27, oy2=c.y+14+Math.sin(oa)*11;
-        ctx.fillStyle="#d9b45c"; ctx.strokeStyle="rgba(60,42,8,.9)"; ctx.lineWidth=0.8;
-        ctx.beginPath(); ctx.arc(ox2,oy2,2.2,0,7); ctx.fill(); ctx.stroke();
-        ctx.fillStyle="rgba(255,246,210,.8)";
-        ctx.beginPath(); ctx.arc(ox2-0.7,oy2-0.7,0.8,0,7); ctx.fill();
-      }
     }
     if(tw.level>=4&&tw.branch){
       /* 分支特征徽记：黄铜圆徽 + 分支色核心点，棋盘上一眼分清进化方向 */
@@ -7104,6 +7348,21 @@ function draw(){
       ctx.beginPath(); ctx.arc(pc.x,pc.y,gs2*0.46,0,7); ctx.fill();
       ctx.restore();
       drawCornerBrackets(pv.cell,tone,1,0.95);
+      /* 预览状态签：可放绿签 / 不可放红签（区分金币不足与堵路），
+         贴格子上方，顶行改贴下方，不出棋盘 */
+      var pvText=pv.ok?("可放置 $"+TOWERS[pv.type].cost)
+        :(gold<TOWERS[pv.type].cost?"金币不足":"不可放置");
+      ctx.font="900 11.5px 'Noto Sans SC',sans-serif";
+      var pvW=ctx.measureText(pvText).width+18;
+      var pvX=Math.max(OX+pvW/2+2,Math.min(OX+BOARD-pvW/2-2,pc.x));
+      var pvY=pv.cell.y===0?(cellY(pv.cell.y)+CELL+13):(cellY(pv.cell.y)-13);
+      ctx.fillStyle=pv.ok?"rgba(18,52,26,.88)":"rgba(62,18,14,.88)";
+      roundRectPath(pvX-pvW/2,pvY-10,pvW,20,10); ctx.fill();
+      ctx.strokeStyle="rgba("+tone+",.95)"; ctx.lineWidth=1.3;
+      roundRectPath(pvX-pvW/2,pvY-10,pvW,20,10); ctx.stroke();
+      ctx.fillStyle=pv.ok?"#c9f2c0":"#ffd9d2";
+      ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.fillText(pvText,pvX,pvY+0.5);
       if(!pv.ok){
         var xi=11;
         ctx.lineCap="round";
@@ -8189,16 +8448,14 @@ muteBtn.addEventListener("click",function(){
   ensureAudio();
   sfxMuted=!sfxMuted;
   if(masterGain&&audioCtx) masterGain.gain.setTargetAtTime(sfxMuted?0:0.9,audioCtx.currentTime,0.03);
-  muteBtn.textContent=sfxMuted?"音效关":"音效开";
-  muteBtn.setAttribute("aria-pressed",sfxMuted?"true":"false");
-  muteBtn.classList.toggle("on",sfxMuted);
+  muteBtn.setAttribute("aria-pressed",sfxMuted?"false":"true");
+  muteBtn.classList.toggle("off",sfxMuted);
 });
 musicBtn.addEventListener("click",function(){
   ensureAudio();
   musicOn=!musicOn;
-  musicBtn.textContent=musicOn?"音乐开":"音乐关";
-  musicBtn.setAttribute("aria-pressed",musicOn?"false":"true");
-  musicBtn.classList.toggle("on",!musicOn);
+  musicBtn.setAttribute("aria-pressed",musicOn?"true":"false");
+  musicBtn.classList.toggle("off",!musicOn);
   syncBgm();
 });
 /* 放塔交互：点选与拖动预览并存——空地按下进入拖动预览（塔影+射程+标签
@@ -8334,9 +8591,8 @@ towerBtns.forEach(function(b){
 undoBtn.addEventListener("click",undoPlace);
 vibBtn.addEventListener("click",function(){
   vibOn=!vibOn;
-  vibBtn.textContent=vibOn?"震动开":"震动关";
   vibBtn.setAttribute("aria-pressed",vibOn?"true":"false");
-  vibBtn.classList.toggle("on",!vibOn);
+  vibBtn.classList.toggle("off",!vibOn);
   if(vibOn) vibrate(12);
   setMsg(vibOn?"震动开":"震动关");
 });
@@ -8472,7 +8728,7 @@ pauseRestartBtn.addEventListener("click",function(){
 pauseAchBtn.addEventListener("click",function(){ openAchWall(); });
 speedBtn.addEventListener("click",function(){
   speedMul=speedMul===1?2:1;
-  speedBtn.textContent=speedMul===2?"2× 加速中":"2× 加速";
+  speedBtn.textContent=speedMul===2?"2×加速中":"2×加速";
   speedBtn.setAttribute("aria-pressed",speedMul===2?"true":"false");
   speedBtn.classList.toggle("on",speedMul===2);
 });
@@ -8480,14 +8736,14 @@ var restartArmed=false, restartTimer=null;
 function disarmRestart(){
   restartArmed=false;
   if(restartTimer){ clearTimeout(restartTimer); restartTimer=null; }
-  restartBtn.textContent="重开";
+  restartBtn.setAttribute("aria-label","重开");
   restartBtn.classList.remove("armed");
   restartBtn.setAttribute("aria-pressed","false");
 }
 restartBtn.addEventListener("click",function(){
   if(!restartArmed){
     restartArmed=true;
-    restartBtn.textContent="再点一次确认重开";
+    restartBtn.setAttribute("aria-label","再点一次确认重开");
     restartBtn.classList.add("armed");
     restartBtn.setAttribute("aria-pressed","true");
     setMsg("再点一次重开",true);
