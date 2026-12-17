@@ -753,7 +753,7 @@ button.btn:disabled{opacity:.38}
   header img.logo{width:54px;height:54px}
   header h1{font-size:28px}
   .game{grid-template-columns:minmax(0,1fr) 342px;gap:20px}
-  .board-col{width:min(100%,calc(100dvh - 196px));min-width:520px;margin-inline:auto;gap:10px}
+  .board-col{width:min(100%,calc(100svh - 196px));min-width:520px;margin-inline:auto;gap:10px}
   .board-shell{padding:12px}
   .side{position:sticky;top:14px;gap:14px}
   .sec{padding:14px}
@@ -774,7 +774,7 @@ button.btn:disabled{opacity:.38}
   header{padding:2px 2px 10px}
   header .tag{display:none}
   .game{grid-template-columns:minmax(0,1fr) 288px;gap:14px}
-  .board-col{width:min(100%,calc(100dvh - 180px));margin-inline:auto;gap:8px}
+  .board-col{width:min(100%,calc(100svh - 180px));margin-inline:auto;gap:8px}
   .board-shell{padding:8px}
   .side{gap:10px}
   .picker{grid-template-columns:repeat(2,1fr);gap:8px}
@@ -868,7 +868,7 @@ button.btn:disabled{opacity:.38}
   header{padding-bottom:8px}
   header img.logo{width:46px;height:46px}
   .records-bar{margin-bottom:10px;padding:6px 14px}
-  .board-col{width:min(100%,calc(100dvh - 182px))}
+  .board-col{width:min(100%,calc(100svh - 182px))}
   .sec{padding:12px}
   .tower-btn{min-height:58px}
   .tower-btn img{width:38px;height:38px}
@@ -1982,7 +1982,7 @@ canvas#board{box-shadow:0 0 0 1px rgba(201,162,74,.38),0 0 0 3px #0a121c,
 }
 /* ===== 本轮：真机视口 / 安全区 / 分支对比签 ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:none}
+body{min-height:100vh;min-height:100svh;overscroll-behavior-y:none}
 .branch-node .bn-vs{display:block;pointer-events:none;font-size:10px;font-weight:800;
   letter-spacing:.04em;line-height:1.3;color:#0d1a28;border-radius:999px;padding:2px 4px;
   background:linear-gradient(180deg,rgba(var(--bc),.92),rgba(var(--bc),.72));
@@ -4534,8 +4534,9 @@ body.dense header h1 .title-text,body.dense header img.logo{animation-play-state
 
 /* ===== 本轮：移动端一屏适配（Safari 地址栏短视高）+ 上两排按钮长度优化 =====
    纵向预算：非棋盘部分定高合计 --reserve（含安全区/壳层底栏），
-   棋盘边长 = min(可用宽度, 100dvh - --reserve)，地址栏展开/收起时
-   dvh 变化棋盘跟随收缩/放大，底部塔卡（图标+名+价）与信息行永不被挤出。
+   棋盘边长 = min(可用宽度, 100svh - --reserve)。svh 是地址栏完全展开时
+   的最小可视高度，地址栏收起/展开都不变，棋盘边长稳定不跳；多出的
+   高度只作底部余量。底部塔卡（图标+名+价）与信息行永不被挤出。
    第一排按内容分宽：暂停 1.12 / 波次 1.55（文案最长）/ 排行榜 .95 / 四开关 1.08，
    高 46→42；第二排五格按数字位数分宽（金币·分数宽、生命窄），高 37→36，
    满宽无空白。详情条常驻定高，选中展开不改变预算。 */
@@ -4544,7 +4545,6 @@ body.dense header h1 .title-text,body.dense header img.logo{animation-play-state
     --safe-b:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
     --reserve:calc(354px + var(--safe-b));
     --board:min(calc(100vw - 24px),calc(100svh - var(--reserve)));
-    --board:min(calc(100vw - 24px),calc(100dvh - var(--reserve)));
   }
   .wrap,body.sel-open .wrap{padding:4px 0 calc(4px + var(--safe-b))}
   /* 第一排 */
@@ -4561,7 +4561,6 @@ body.dense header h1 .title-text,body.dense header img.logo{animation-play-state
   .hud button.speed-cell{font-size:12.5px}
   /* 游戏区定高 = 视高 - 第一排 - 上下边距；富余高度均匀分到行距 */
   .game{height:calc(100svh - 66px - var(--safe-b));
-    height:calc(100dvh - 66px - var(--safe-b));
     gap:3px;justify-content:space-between}
   .board-col .hud,.board-shell,.sel-bar,.action-row,.side>.sec,.msg{flex:none}
   .board-shell{width:min(calc(100vw - 12px),calc(var(--board) + 12px));
@@ -4600,8 +4599,7 @@ body.dense header h1 .title-text,body.dense header img.logo{animation-play-state
   .records-bar{gap:6px;padding:6px}
   .records-bar #startBtn,.top-tools #waveBtn,.records-bar #rankOpenBtn{
     height:44px;min-height:44px}
-  .game{height:calc(100svh - 70px - var(--safe-b));
-    height:calc(100dvh - 70px - var(--safe-b));gap:4px}
+  .game{height:calc(100svh - 70px - var(--safe-b));gap:4px}
   .board-col .hud{padding:4px}
   .hud .cell{height:38px;min-height:38px}
   .sel-bar{height:38px;min-height:38px}
@@ -4615,24 +4613,28 @@ body.dense header h1 .title-text,body.dense header img.logo{animation-play-state
   .td-stats{font-size:11px}
   .msg{height:32px;min-height:32px;font-size:12px}
 }
-/* 高屏手机（全屏 844 级）：行高回升，富余高度分到行距不堆底部 */
-@media(max-width:480px) and (min-height:780px){
-  :root{--reserve:calc(402px + var(--safe-b))}
-  .records-bar #startBtn,.top-tools #waveBtn,.records-bar #rankOpenBtn{
-    height:46px;min-height:46px}
-  .game{height:calc(100svh - 70px - var(--safe-b));
-    height:calc(100dvh - 70px - var(--safe-b));gap:5px}
-  .hud .cell{height:40px;min-height:40px}
-  .sel-bar{height:40px;min-height:40px}
-  .skill-btn,.sel-actions button.btn{height:50px;min-height:50px}
-  .side>.sec{padding:6px}
-  .tower-btn{height:68px;min-height:68px}
-  .tower-btn img{width:32px;height:32px}
-  .tower-btn .nm{font-size:12.5px}
-  .tower-btn .cost{font-size:12px}
-  .tower-detail{margin-top:5px;height:36px;min-height:36px}
-  .td-stats{font-size:10.5px}
-  .msg{height:32px;min-height:32px}
+/* 高屏手机（svh≥780，全屏 844 级）：行高回升，富余高度分到行距不堆底部。
+   不用 min-height 媒体查询判定——它随地址栏显隐翻档会跳版；改由 JS 按
+   100svh 实测打 body.tall-screen（仅宽度变化/横竖屏时重判）。 */
+@media(max-width:480px){
+  body.tall-screen{--reserve:calc(402px + var(--safe-b));
+    --board:min(calc(100vw - 24px),calc(100svh - var(--reserve)))}
+  body.tall-screen .records-bar #startBtn,
+  body.tall-screen .top-tools #waveBtn,
+  body.tall-screen .records-bar #rankOpenBtn{height:46px;min-height:46px}
+  body.tall-screen .game{height:calc(100svh - 70px - var(--safe-b));gap:5px}
+  body.tall-screen .hud .cell{height:40px;min-height:40px}
+  body.tall-screen .sel-bar{height:40px;min-height:40px}
+  body.tall-screen .skill-btn,
+  body.tall-screen .sel-actions button.btn{height:50px;min-height:50px}
+  body.tall-screen .side>.sec{padding:6px}
+  body.tall-screen .tower-btn{height:68px;min-height:68px}
+  body.tall-screen .tower-btn img{width:32px;height:32px}
+  body.tall-screen .tower-btn .nm{font-size:12.5px}
+  body.tall-screen .tower-btn .cost{font-size:12px}
+  body.tall-screen .tower-detail{margin-top:5px;height:36px;min-height:36px}
+  body.tall-screen .td-stats{font-size:10.5px}
+  body.tall-screen .msg{height:32px;min-height:32px}
 }
 /* 小屏 320–340：再压一档行高，棋盘多留边长 */
 @media(max-width:340px){
@@ -4640,8 +4642,7 @@ body.dense header h1 .title-text,body.dense header img.logo{animation-play-state
   .records-bar{gap:4px;padding:4px}
   .records-bar #startBtn,.top-tools #waveBtn,.records-bar #rankOpenBtn{
     height:40px;min-height:40px}
-  .game{height:calc(100svh - 62px - var(--safe-b));
-    height:calc(100dvh - 62px - var(--safe-b))}
+  .game{height:calc(100svh - 62px - var(--safe-b))}
   .hud .cell{height:34px;min-height:34px}
   .sel-bar{height:32px;min-height:32px}
   .skill-btn,.sel-actions button.btn{height:42px;min-height:42px}
@@ -4650,10 +4651,46 @@ body.dense header h1 .title-text,body.dense header img.logo{animation-play-state
   .tower-detail{height:30px;min-height:30px}
   .msg{height:26px;min-height:26px}
 }
-/* 横屏矮视高：一屏预算无意义，恢复滚动、棋盘按宽/70dvh 取小 */
+/* 横屏矮视高：一屏预算无意义，恢复滚动、棋盘按宽/70svh 取小 */
 @media(max-width:768px) and (max-height:540px){
-  :root{--board:min(calc(100vw - 24px),70dvh)}
+  :root{--board:min(calc(100vw - 24px),70svh)}
   .game{height:auto;justify-content:flex-start}
+}
+/* ===== 本轮：棋盘尺寸锁定 + 移动端一屏锁屏（修地址栏显隐棋盘忽大忽小）=====
+   棋盘/游戏区高度以 svh（地址栏全展开的最小可视高度）为基准，JS 再把
+   实测边长锁成 px（见 lockBoardSize）：仅宽度变化/横竖屏才重算，地址栏
+   显隐引起的纯高度变化一律忽略。竖屏游戏屏锁定不可滚动，图鉴与页脚
+   不再挤在游戏屏下方——图鉴改弹窗（信息行右侧「图鉴」钮打开，内部滚动），
+   页脚移动竖屏隐藏；PC/平板/横屏保持原样可滚动、图鉴在下方可见。 */
+#guideBtn,#guideCloseBtn{display:none}
+@media(max-width:768px) and (min-height:541px){
+  html,body{height:100svh;overflow:hidden;overscroll-behavior:none}
+  html{background:var(--bg)}
+  body{position:relative}
+  .wrap{height:100svh;box-sizing:border-box;overflow:hidden}
+  .game{position:relative;touch-action:none}
+  .msg{padding-right:78px}
+  #guideBtn{display:flex;align-items:center;justify-content:center;gap:4px;
+    position:absolute;right:10px;bottom:2px;z-index:5;height:24px;padding:0 10px;
+    border-radius:8px;border:1px solid rgba(79,216,242,.45);cursor:pointer;
+    background:linear-gradient(180deg,rgba(79,216,242,.18),rgba(79,216,242,.06));
+    color:#bdeffb;font:700 11.5px/1 inherit;touch-action:manipulation}
+  body.tall-screen #guideBtn{height:28px;bottom:2px}
+  @media(min-width:481px){#guideBtn{height:28px}}
+  footer{display:none}
+  .ref{display:none;position:fixed;inset:0;z-index:80;margin:0;overflow-y:auto;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+    background:linear-gradient(180deg,#101823,#0b1016 340px);
+    padding:calc(10px + env(safe-area-inset-top,0px)) 12px
+      calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.guide-open .ref{display:block}
+  .ref details{padding-top:2px}
+  #guideCloseBtn{display:flex;align-items:center;justify-content:center;
+    position:sticky;top:0;z-index:2;margin:0 0 8px auto;width:38px;height:38px;
+    border-radius:10px;border:1px solid var(--line);cursor:pointer;
+    background:rgba(27,40,57,.95);color:var(--ink);font-size:16px;
+    touch-action:manipulation}
+  .rank-modal,.overlay{touch-action:pan-y}
 }
 </style>
 </head>
@@ -4777,9 +4814,11 @@ body.dense header h1 .title-text,body.dense header img.logo{animation-play-state
 
       <p class="panel msg" id="msg" role="status"></p>
     </div>
+    <button id="guideBtn" type="button" aria-label="打开玩法与图鉴">图鉴</button>
   </div>
 
-  <section class="ref">
+  <section class="ref" aria-label="玩法与图鉴">
+    <button id="guideCloseBtn" type="button" aria-label="关闭图鉴">✕</button>
     <details id="refDetails">
     <summary>怎么玩 · 防御塔与敌人图鉴 <span class="sum-hint">点开查看</span><span class="chev">▾</span></summary>
     <p class="lead">敌人从左边框橙色<b>出生门（对齐第 5 行）</b>走出、进入棋盘，穿过迷宫后从右边框蓝色<b>终点门（对齐第 10 行）</b>走出才算漏怪；装饰边框不可放塔，12×12 砖面才是战场。炮塔本身就是墙——用塔砌迷宫把路线拉长，怪在火力区里待得越久死得越透。但迷宫必须留一条活口，完全堵死的位置放不了塔——飞行 UFO 也一样被塔挡住，必须沿迷宫绕行。怪物还有自己的判断：隐形渗透者和 UFO 会绕开火力密集的区域，装甲坦克与双 Boss 则仗着血厚硬冲，谨慎的怪实际走的路可能比最短路线更长。经典<b>波次制</b>：每波定量怪进场，<b>杀怪得分</b>，清完一波进入 11 秒喘息（Boss 波后 14 秒）布阵、升级、规划经济——也可以点资源条的<b>波次按钮提前开波</b>，每提前 1 秒奖励 $3 和分数；点波次按钮还能看本波剩余和下波预览（虫群冲锋 / 装甲纵队 / UFO 空袭等主题波）。<b>第 5/10/15… 波是 Boss 波</b>，霸主与深渊泰坦轮换登场、护卫先行。波次无限递增、怪量与血量逐波加压，生命 20 点耗尽结算——<b>以最高分为目的</b>：清波有金币与分数奖励，整波不漏怪还有完美波次加分，提前开波和无漏清波是拉开分数的关键。漏怪分级扣命：普通 1 点、精英（装甲/护盾/炮车/分裂/医疗/光环）2 点、霸主 5 点、深渊泰坦 6 点，一波漏怪不会直接猝死；终点护盾每 3 秒最多承受 2 点冲击，10 秒内连漏 3 只还会触发出怪暂缓与全场减速的喘息窗口，击杀任意 Boss 回复 2 点生命（上限 20）。</p>
@@ -13601,6 +13640,59 @@ document.addEventListener("keydown",function(ev){
     var t=TOWERS[selected];
     setMsg("已选"+shortName(t)+" $"+t.cost+" · 点空地放");
   }
+});
+/* ===== 棋盘尺寸锁定：修 Safari 地址栏显隐时棋盘忽大忽小 =====
+   CSS 已以 svh（地址栏全展开的最小可视高度）算边长；这里再把实测边长与
+   游戏区高度锁成 px。resize 时只看宽度：纯高度变化（地址栏展开/收起）
+   直接忽略，棋盘纹丝不动；宽度变化/横竖屏切换才重算。高屏档位同样按
+   100svh 实测判定，避免 min-height 媒体查询随地址栏翻档跳版。 */
+var gameEl=document.querySelector(".game");
+var svhProbe=document.createElement("div");
+svhProbe.style.cssText="position:fixed;left:0;top:0;width:1px;height:100svh;visibility:hidden;pointer-events:none";
+document.body.appendChild(svhProbe);
+var lockW=0,lockTimer=null;
+function lockBoardSize(){
+  var w=window.innerWidth,h=window.innerHeight;
+  if(w>768||h<=540){ /* PC/大平板/横屏矮视高：不锁定，走原 CSS 布局 */
+    document.body.classList.remove("tall-screen");
+    document.body.style.removeProperty("--board");
+    if(gameEl)gameEl.style.removeProperty("height");
+    lockW=w;return;
+  }
+  var svh=svhProbe.offsetHeight||h;
+  document.body.classList.toggle("tall-screen",w>340&&w<=480&&svh>=780);
+  document.body.style.removeProperty("--board");
+  if(gameEl)gameEl.style.removeProperty("height");
+  void document.body.offsetHeight; /* 强制回流后实测 */
+  var bw=canvas.clientWidth,gh=gameEl?gameEl.clientHeight:0;
+  if(bw>0)document.body.style.setProperty("--board",bw+"px");
+  if(gh>0)gameEl.style.height=gh+"px";
+  lockW=w;
+  fitCanvas();
+}
+function scheduleLock(){
+  if(Math.abs(window.innerWidth-lockW)<=1)return; /* 纯高度变化=地址栏显隐，忽略 */
+  if(lockTimer)clearTimeout(lockTimer);
+  lockTimer=setTimeout(lockBoardSize,80);
+}
+window.addEventListener("resize",scheduleLock);
+window.addEventListener("orientationchange",function(){lockW=0;scheduleLock();});
+lockBoardSize();
+/* 壳层安全区变量若晚注入，开局前再校准一次；已开打绝不中途改尺寸 */
+window.addEventListener("load",function(){if(!running&&!elapsed)lockBoardSize();});
+setTimeout(function(){if(!running&&!elapsed)lockBoardSize();},600);
+/* 移动竖屏图鉴弹窗（PC/平板/横屏图鉴仍在页面下方，按钮不显示） */
+var guideBtn=document.getElementById("guideBtn"),
+    guideCloseBtn=document.getElementById("guideCloseBtn");
+if(guideBtn)guideBtn.addEventListener("click",function(){
+  if(refDetails)refDetails.open=true;
+  document.body.classList.add("guide-open");
+});
+if(guideCloseBtn)guideCloseBtn.addEventListener("click",function(){
+  document.body.classList.remove("guide-open");
+});
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="Escape")document.body.classList.remove("guide-open");
 });
 if(refDetails&&window.innerWidth>880) refDetails.open=true;
 reset();
