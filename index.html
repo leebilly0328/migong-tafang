@@ -4799,6 +4799,193 @@ body.dense header h1 .title-text,body.dense header img.logo{animation-play-state
   #guideBtn{height:20px;bottom:2px;font-size:11px}
   body.tall-screen #guideBtn{height:28px}
 }
+
+/* ===== 本轮：放弃一屏 + 防御塔按钮改参考图款式 =====
+   用户指示：不需要一整个页面显示，显示到完整的防御塔按钮就行。
+   棋盘边长只按宽度定（移动端满宽），不再用 svh/可视高度压缩；
+   页面恢复纵向滚动，信息行/图鉴在下方；地址栏显隐只改高度、
+   不改宽度，棋盘边长天然稳定。塔按钮按参考图：六张竖版装甲牌
+   装在一整块钢制面板里——切角边框、塔种色描边、凹陷展示窗、
+   白色塔名、金色价格、四角铆钉、面板左上黄黑警戒条与底部散热栅。 */
+@media(max-width:768px){
+  :root{--board:calc(100vw - 18px)}
+  body.tall-screen{--board:calc(100vw - 18px)}
+  html,body{height:auto;overflow:visible}
+  .wrap,body.sel-open .wrap{height:auto;overflow:visible;
+    padding:4px 0 calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .game{height:auto;justify-content:flex-start;gap:4px;touch-action:pan-y}
+  .board-col{gap:4px}
+  .records-bar{margin:0 4px 4px}
+  .records-bar #startBtn,.top-tools #waveBtn,.records-bar #rankOpenBtn,
+  body.tall-screen .records-bar #startBtn,body.tall-screen .top-tools #waveBtn,
+  body.tall-screen .records-bar #rankOpenBtn{height:42px;min-height:42px}
+  .board-col .hud{margin-inline:4px}
+  .hud .cell,body.tall-screen .hud .cell{height:36px;min-height:36px}
+  .board-shell{width:min(calc(100vw - 8px),calc(var(--board) + 10px));
+    margin-inline:auto;padding:4px}
+  .sel-bar,body.tall-screen .sel-bar{height:36px;min-height:36px;margin-inline:4px}
+  .action-row{margin-inline:4px}
+  .skill-btn,.sel-actions button.btn,
+  body.tall-screen .skill-btn,body.tall-screen .sel-actions button.btn{
+    height:46px;min-height:46px}
+  .side{gap:6px;padding-inline:0}
+  .side>.sec{margin-inline:4px;padding:5px}
+  .tower-detail,body.tall-screen .tower-detail{margin-top:6px;height:auto;
+    min-height:34px;padding:6px 9px}
+  .td-stats,body.tall-screen .td-stats{font-size:10.5px;line-height:1.45;
+    white-space:normal;overflow:visible}
+  .td-line,body.tall-screen .td-line{display:block;line-height:1.45}
+  .td-line+.td-line::before{content:none}
+  .msg,body.tall-screen .msg{height:30px;min-height:30px;margin:0 4px;
+    padding:0 11px;font-size:11.5px}
+  #guideBtn{display:none}
+  footer{display:block}
+  .ref,body.guide-open .ref{display:block;position:static;inset:auto;
+    z-index:auto;margin-top:22px;overflow:visible;background:none;
+    padding:0 10px}
+  #guideCloseBtn{display:none}
+}
+/* ---- 钢制面板托盘：厚边框 + 切角 + 四角铆钉 + 警戒条 + 散热栅 ---- */
+.picker{position:relative;padding:12px 10px 16px;gap:8px;border-radius:12px;
+  border:2px solid #5d6f82;
+  clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),
+    calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);
+  background:var(--hw-bolt),var(--grime),var(--scratch),var(--spec-soft),
+    var(--brushed),
+    radial-gradient(130% 120% at 50% -25%,rgba(255,255,255,.10),transparent 52%),
+    linear-gradient(180deg,#46566a 0,#2c3847 16%,#1e2835 55%,#131c27 100%);
+  box-shadow:inset 0 0 0 3px rgba(8,12,17,.55),
+    inset 0 0 0 4px rgba(200,220,238,.08),
+    inset 0 12px 24px rgba(0,0,0,.42),inset 0 -8px 16px rgba(0,0,0,.35);
+  filter:drop-shadow(0 12px 20px rgba(0,0,0,.52))}
+.picker::before{content:"";position:absolute;left:30px;top:0;width:78px;height:7px;
+  z-index:2;pointer-events:none;border-radius:0 0 3px 3px;
+  background:var(--hazard);
+  box-shadow:0 1px 3px rgba(0,0,0,.6),inset 0 -1px 0 rgba(0,0,0,.45)}
+.picker::after{content:"";position:absolute;left:50%;bottom:4px;
+  transform:translateX(-50%);width:min(46%,190px);height:6px;z-index:2;
+  pointer-events:none;border-radius:3px;
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.68) 0 7px,
+    rgba(255,255,255,.12) 7px 8px,transparent 8px 14px);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.7)}
+/* ---- 竖版装甲牌：切角 + 塔种色描边 + 凹陷展示窗 + 名/价 ---- */
+.tower-btn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  gap:3px;min-height:150px;padding:9px 6px 8px;text-align:center;border-radius:9px;
+  border:1.5px solid rgba(var(--tc),.62);
+  clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),
+    calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
+  background:
+    radial-gradient(circle at 7px 7px,#f4f9fd 0 1px,#9db0c1 1.5px 2.5px,#121a23 3px 3.8px,transparent 4.3px),
+    radial-gradient(circle at calc(100% - 7px) 7px,#f4f9fd 0 1px,#9db0c1 1.5px 2.5px,#121a23 3px 3.8px,transparent 4.3px),
+    radial-gradient(circle at 7px calc(100% - 7px),#e6eff7 0 1px,#8799ab 1.5px 2.5px,#0e151e 3px 3.8px,transparent 4.3px),
+    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),#e6eff7 0 1px,#8799ab 1.5px 2.5px,#0e151e 3px 3.8px,transparent 4.3px),
+    var(--grime),var(--scratch),var(--spec-soft),var(--brushed),
+    linear-gradient(180deg,rgba(var(--tc),.20),rgba(var(--tc),.04) 46%,transparent 68%),
+    linear-gradient(180deg,#3d4c5f 0,#27333f 52%,#161f2a 100%);
+  box-shadow:inset 0 2px 0 rgba(var(--tc),.85),
+    inset 2px 0 0 rgba(var(--tc),.42),inset -2px 0 0 rgba(var(--tc),.42),
+    inset 0 -2px 0 rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.22);
+  transition:transform .13s,filter .15s,border-color .15s,box-shadow .15s,opacity .18s}
+.tower-btn::before{content:"";position:absolute;inset:3px;height:auto;z-index:1;
+  pointer-events:none;background:none;opacity:1;animation:none;
+  border:1px solid rgba(255,255,255,.09);
+  clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),
+    calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+.tower-btn::after{display:none}
+.tower-btn img{flex:none;width:88px;height:80px;padding:3px;object-fit:contain;
+  border-radius:7px;border:1px solid rgba(165,190,212,.38);
+  background:
+    radial-gradient(ellipse 46% 9px at 50% 88%,rgba(0,0,0,.72),rgba(0,0,0,.30) 60%,transparent 76%),
+    radial-gradient(circle at 50% 38%,rgba(var(--tc),.30),transparent 68%),
+    linear-gradient(180deg,#0d141d,#182331 78%,#101922);
+  box-shadow:inset 0 3px 10px rgba(0,0,0,.85),
+    inset 0 -1.5px 0 rgba(255,255,255,.16),
+    inset 2px 0 6px rgba(0,0,0,.5),inset -2px 0 6px rgba(0,0,0,.35),
+    0 1px 0 rgba(255,255,255,.10);
+  filter:contrast(1.08) saturate(1.07) brightness(1.03)
+    drop-shadow(1.5px 2.5px 2px rgba(0,0,0,.68))}
+.tower-btn .nm{font-size:15.5px;font-weight:900;line-height:1.2;color:#f7fbfe;
+  letter-spacing:.04em;text-shadow:0 1.5px 3px rgba(0,0,0,.9);white-space:nowrap}
+.tower-btn .cost{font-size:15.5px;font-weight:900;line-height:1.2;color:#ffd94d;
+  letter-spacing:.02em;text-shadow:0 1.5px 3px rgba(0,0,0,.9)}
+.tower-btn .role{display:none}
+@media(hover:hover){.tower-btn:not(.cant):hover{transform:translateY(-2px);
+  border-color:rgba(var(--tc),.95);
+  filter:brightness(1.08) drop-shadow(0 6px 10px rgba(0,0,0,.5))}}
+.tower-btn[aria-pressed="true"]{animation:none;transform:translateY(-2px);z-index:1;
+  border-color:rgb(var(--tc));
+  background:
+    radial-gradient(circle at 7px 7px,#ffffff 0 1px,#c7d6e2 1.5px 2.5px,#121a23 3px 3.8px,transparent 4.3px),
+    radial-gradient(circle at calc(100% - 7px) 7px,#ffffff 0 1px,#c7d6e2 1.5px 2.5px,#121a23 3px 3.8px,transparent 4.3px),
+    radial-gradient(circle at 7px calc(100% - 7px),#f4f9fd 0 1px,#a9bccb 1.5px 2.5px,#0e151e 3px 3.8px,transparent 4.3px),
+    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),#f4f9fd 0 1px,#a9bccb 1.5px 2.5px,#0e151e 3px 3.8px,transparent 4.3px),
+    var(--grime),var(--scratch),var(--spec-soft),var(--brushed),
+    linear-gradient(180deg,rgba(var(--tc),.30),rgba(var(--tc),.09) 50%,transparent 74%),
+    linear-gradient(180deg,#46586c 0,#2c3a49 52%,#182331 100%);
+  box-shadow:inset 0 2.5px 0 rgb(var(--tc)),
+    inset 2.5px 0 0 rgba(var(--tc),.85),inset -2.5px 0 0 rgba(var(--tc),.85),
+    inset 0 -2.5px 0 rgb(var(--tc)),inset 0 0 18px rgba(var(--tc),.30);
+  filter:drop-shadow(0 0 11px rgba(var(--tc),.60))
+    drop-shadow(0 7px 11px rgba(0,0,0,.52))}
+.tower-btn[aria-pressed="true"]::before{height:auto;background:none;animation:none;
+  border-color:rgba(var(--tc),.55)}
+.tower-btn[aria-pressed="true"] img{border-color:rgba(var(--tc),.95);
+  background:
+    radial-gradient(ellipse 46% 9px at 50% 88%,rgba(0,0,0,.72),rgba(0,0,0,.30) 60%,transparent 76%),
+    radial-gradient(circle at 50% 38%,rgba(var(--tc),.52),transparent 70%),
+    linear-gradient(180deg,#0e1620,#1a2838 78%,#111c29);
+  box-shadow:inset 0 3px 10px rgba(0,0,0,.85),
+    inset 0 -1.5px 0 rgba(255,255,255,.18),
+    inset 0 0 14px rgba(var(--tc),.38),0 0 10px rgba(var(--tc),.35);
+  filter:contrast(1.09) saturate(1.08) brightness(1.06)
+    drop-shadow(1.5px 2.5px 2px rgba(0,0,0,.7))
+    drop-shadow(0 0 5px rgba(var(--tc),.40))}
+.tower-btn:active{transform:translateY(1.5px) scale(.985)}
+.tower-btn[aria-pressed="true"]:active{transform:translateY(0) scale(.99)}
+.tower-btn:focus-visible{outline:none;
+  filter:brightness(1.14) drop-shadow(0 0 9px rgba(255,255,255,.55))}
+.tower-btn.cant{opacity:.86;filter:saturate(.22) brightness(.76)}
+.tower-btn.cant[aria-pressed="true"]{filter:saturate(.32) brightness(.84)
+  drop-shadow(0 0 8px rgba(var(--tc),.45))}
+.tower-btn.cant .cost{color:#ff8a7a;background:none;border:0;padding:0;
+  text-shadow:0 0 9px rgba(255,90,77,.7),0 1.5px 3px rgba(0,0,0,.9)}
+@media(hover:hover){.tower-btn.cant:hover{transform:none;
+  filter:saturate(.3) brightness(.82)}}
+@media(prefers-reduced-motion:reduce){
+  .tower-btn{transition:none}
+  .tower-btn[aria-pressed="true"],.tower-btn:active{transform:none}}
+/* 平板竖屏（481–768）：六卡一行大尺寸 */
+@media(min-width:481px) and (max-width:768px){
+  .picker{padding:13px 11px 17px;gap:7px}
+  .tower-btn{height:120px;min-height:120px;padding:10px 4px 8px}
+  .tower-btn img{width:64px;height:58px}
+  .tower-btn .nm,.tower-btn .cost{font-size:14.5px}
+}
+/* 平板横屏/小桌面（769–1024）：两列 */
+@media(min-width:769px) and (max-width:1024px){
+  .tower-btn{min-height:142px}
+  .tower-btn img{width:80px;height:73px}
+  .tower-btn .nm,.tower-btn .cost{font-size:15px}
+}
+/* 手机（≤480）：六卡一行，完整显示名价 */
+@media(max-width:480px){
+  .picker{padding:10px 7px 15px;gap:5px}
+  .picker::before{left:22px;width:58px;height:6px}
+  .tower-btn{height:100px;min-height:100px;padding:8px 2px 6px;gap:2.5px}
+  .tower-btn img{width:46px;height:42px;padding:2px}
+  .tower-btn .nm,.tower-btn .cost{font-size:12.5px}
+}
+@media(max-width:360px){
+  .tower-btn{height:94px;min-height:94px}
+  .tower-btn img{width:42px;height:38px}
+  .tower-btn .nm,.tower-btn .cost{font-size:12px}
+}
+@media(max-width:340px){
+  .picker{padding:9px 6px 14px;gap:4px}
+  .tower-btn{height:90px;min-height:90px}
+  .tower-btn img{width:38px;height:35px}
+  .tower-btn .nm,.tower-btn .cost{font-size:11.5px}
+}
 </style>
 </head>
 <body>
@@ -13748,33 +13935,18 @@ document.addEventListener("keydown",function(ev){
     setMsg("已选"+shortName(t)+" $"+t.cost+" · 点空地放");
   }
 });
-/* ===== 棋盘尺寸锁定：修 Safari 地址栏显隐时棋盘忽大忽小 =====
-   CSS 已以 svh（地址栏全展开的最小可视高度）算边长；这里再把实测边长与
-   游戏区高度锁成 px。resize 时只看宽度：纯高度变化（地址栏展开/收起）
-   直接忽略，棋盘纹丝不动；宽度变化/横竖屏切换才重算。高屏档位同样按
-   100svh 实测判定，避免 min-height 媒体查询随地址栏翻档跳版。 */
+/* ===== 棋盘尺寸：只按宽度定（放弃一屏适配）=====
+   用户指示不需要一整个页面显示、显示到完整防御塔按钮即可：棋盘
+   移动端满宽、页面纵向滚动。边长由 CSS 按 100vw 算，地址栏显隐
+   只改可视高度不改宽度，棋盘天然稳定；这里不再锁 px、不再按
+   svh 判定高屏档位，仅在宽度变化/横竖屏时重算画布后备像素。 */
 var gameEl=document.querySelector(".game");
-var svhProbe=document.createElement("div");
-svhProbe.style.cssText="position:fixed;left:0;top:0;width:1px;height:100svh;visibility:hidden;pointer-events:none";
-document.body.appendChild(svhProbe);
 var lockW=0,lockTimer=null;
 function lockBoardSize(){
-  var w=window.innerWidth,h=window.innerHeight;
-  if(w>768||h<=540){ /* PC/大平板/横屏矮视高：不锁定，走原 CSS 布局 */
-    document.body.classList.remove("tall-screen");
-    document.body.style.removeProperty("--board");
-    if(gameEl)gameEl.style.removeProperty("height");
-    lockW=w;return;
-  }
-  var svh=svhProbe.offsetHeight||h;
-  document.body.classList.toggle("tall-screen",w>340&&w<=480&&svh>=780);
+  document.body.classList.remove("tall-screen");
   document.body.style.removeProperty("--board");
   if(gameEl)gameEl.style.removeProperty("height");
-  void document.body.offsetHeight; /* 强制回流后实测 */
-  var bw=canvas.clientWidth,gh=gameEl?gameEl.clientHeight:0;
-  if(bw>0)document.body.style.setProperty("--board",bw+"px");
-  if(gh>0)gameEl.style.height=gh+"px";
-  lockW=w;
+  lockW=window.innerWidth;
   fitCanvas();
 }
 function scheduleLock(){
