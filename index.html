@@ -6468,15 +6468,9 @@ function findPath(from,extraBlocked,kind){
   }
   return null;
 }
-function canPlace(c){
-  if(c.x<0||c.y<0||c.x>=COLS||c.y>=ROWS) return false; /* 大门虚拟格在棋盘外，不可放塔 */
-  if(towers[key(c.x,c.y)]) return false;
-  for(var i=0;i<enemies.length;i++){
-    var ec=posToCell(enemies[i].pos);
-    if(ec.x===c.x&&ec.y===c.y) return false;
-  }
-  /* 一次 BFS 从终点反向 flood：出生门与所有怪所在格都可达才可放。
-     旧版对每只怪各跑一次 A*，怪量×5 后点一次塔就卡一帧。 */
+/* 从终点反向 flood 的可达格集合（塔为墙，extra 为试放格）。
+   一次 BFS 判定连通性，旧版对每只怪各跑一次 A*，怪量×5 后点一次塔就卡一帧。 */
+function reachableFromGoal(extra){
   var seen={},q=[GOAL]; seen[key(GOAL.x,GOAL.y)]=1;
   var dirs=[[1,0],[-1,0],[0,1],[0,-1]];
   for(var qi=0;qi<q.length;qi++){
@@ -6486,15 +6480,39 @@ function canPlace(c){
       if(nx<-1||ny<0||nx>COLS||ny>=ROWS) continue;
       if((nx<0||nx>=COLS)&&!(nx===SPAWN.x&&ny===SPAWN.y)&&!(nx===GOAL.x&&ny===GOAL.y)) continue;
       var nk=key(nx,ny);
-      if(seen[nk]||towers[nk]||(nx===c.x&&ny===c.y)) continue;
+      if(seen[nk]||towers[nk]||(extra&&nx===extra.x&&ny===extra.y)) continue;
       seen[nk]=1; q.push({x:nx,y:ny});
     }
   }
-  if(!seen[key(SPAWN.x,SPAWN.y)]) return false;
-  for(var j=0;j<enemies.length;j++){
-    var ej=posToCell(enemies[j].pos);
-    if(ej.x>=-1&&ej.x<=COLS&&ej.y>=0&&ej.y<ROWS&&!seen[key(ej.x,ej.y)]) return false;
+  return seen;
+}
+function canPlace(c){
+  if(c.x<0||c.y<0||c.x>=COLS||c.y>=ROWS) return false; /* 大门虚拟格在棋盘外，不可放塔 */
+  if(towers[key(c.x,c.y)]) return false;
+  for(var i=0;i<enemies.length;i++){
+    var ei=enemies[i];
+    if(ei.dead||ei.leaked||ei.hp<=0||ei.flying) continue; /* 飞行怪悬在塔顶高度，不占位 */
+    var ec=posToCell(ei.pos);
+    if(ec.x===c.x&&ec.y===c.y) return false;
   }
+  /* 只禁两种放法：封死入口→终点通路，或把原本有路的地面怪新困在口袋里。
+     原本就暂时不在可达格上的怪（UFO 飘过塔格、入口拥挤被分离力挤进边框格、
+     切角滑进口袋、已死亡待清理）与这座塔无关，不能因此全盘禁建——
+     它们由移动/重寻路自行绕回（见 repathAll 的无路兜底）。 */
+  var seenAfter=reachableFromGoal(c);
+  if(!seenAfter[key(SPAWN.x,SPAWN.y)]) return false;
+  var stranded=[];
+  for(var j=0;j<enemies.length;j++){
+    var ej2=enemies[j];
+    if(ej2.dead||ej2.leaked||ej2.hp<=0||ej2.flying) continue;
+    var cellJ=posToCell(ej2.pos);
+    if(cellJ.x>=-1&&cellJ.x<=COLS&&cellJ.y>=0&&cellJ.y<ROWS&&!seenAfter[key(cellJ.x,cellJ.y)])
+      stranded.push(cellJ);
+  }
+  if(!stranded.length) return true;
+  var seenBefore=reachableFromGoal(null);
+  for(var s=0;s<stranded.length;s++)
+    if(seenBefore[key(stranded[s].x,stranded[s].y)]) return false; /* 这座塔新困住的 */
   return true;
 }
 /* 布阵试放预览（纯视觉，不改数值）：悬停/拖动到空地时试算新路线，
@@ -6513,7 +6531,9 @@ function placementPreview(){
     return placePreviewCache.val;
   var enemyOn=false;
   for(var i=0;i<enemies.length;i++){
-    var ec=posToCell(enemies[i].pos);
+    var ei=enemies[i];
+    if(ei.dead||ei.leaked||ei.hp<=0||ei.flying) continue;
+    var ec=posToCell(ei.pos);
     if(ec.x===c.x&&ec.y===c.y){ enemyOn=true; break; }
   }
   var trial=findPath(SPAWN,c);
@@ -6540,10 +6560,26 @@ function repathAll(){
   for(var gi=0;gi<towerGrid.length;gi++) towerGrid[gi]=false;
   for(var tk in towers){ var tc=towers[tk].cell; towerGrid[tc.y*COLS+tc.x]=true; }
   routeCache=findPath(SPAWN)||[];
-  var cache={}; /* 同种同格怪共享一次 A*：放塔/升级时不再对上百只怪逐个寻路 */
+  var cache={}, reach=null; /* 同种同格怪共享一次 A*：放塔/升级时不再对上百只怪逐个寻路 */
   enemies.forEach(function(e){
     var cell=posToCell(e.pos), ck=e.kind+"|"+cell.x+","+cell.y;
-    if(!cache[ck]) cache[ck]=findPath(cell,null,e.kind)||[];
+    if(!cache[ck]){
+      var p=findPath(cell,null,e.kind);
+      if(!p&&!(cell.x===GOAL.x&&cell.y===GOAL.y)){
+        /* 暂时无路（切角滑进口袋等）：朝最近的可达格绕行再接回主路，
+           不直奔终点撞墙、也不靠路点超时漏怪 */
+        if(!reach) reach=reachableFromGoal(null);
+        var best=null,bd=1e9;
+        for(var rk in reach){
+          var rp=rk.split(","), rx=+rp[0], ry=+rp[1];
+          if(rx<0||rx>=COLS) continue;
+          var rd=Math.abs(rx-cell.x)+Math.abs(ry-cell.y);
+          if(rd<bd){ bd=rd; best={x:rx,y:ry}; }
+        }
+        p=best?[best].concat(findPath(best,null,e.kind)||[]):null;
+      }
+      cache[ck]=p||[];
+    }
     e.path=cache[ck];
     if(!e.path.length) e.path=[{x:GOAL.x,y:GOAL.y}]; /* 已在终点格内：走完最后一段才算漏怪 */
     e.pathI=0; e.wpAge=0; e.stuckT=0;
@@ -7468,8 +7504,10 @@ function placeTower(c,keepBuilding){
   if(!canPlace(c)){
     vibrate(25);
     var enemyOn2=enemies.some(function(e){
+      if(e.dead||e.leaked||e.hp<=0||e.flying) return false;
       var ec2=posToCell(e.pos); return ec2.x===c.x&&ec2.y===c.y; });
-    setMsg(enemyOn2?"怪物占位 · 不能放":"堵路禁放 · 需留活口",true);
+    setMsg(enemyOn2?"怪物占位 · 不能放"
+      :(findPath(SPAWN,c)?"会困住怪物 · 需留活口":"堵路禁放 · 需留活口"),true);
     return false;
   }
   gold-=t.cost;
@@ -11396,6 +11434,7 @@ function draw(){
       var pvText=pv.ok?("可放置 $"+TOWERS[pv.type].cost)
         :(pvReason==="gold"?"金币不足"
           :pvReason==="enemy"?"怪物占位 · 不能放"
+          :pvReason==="trapped"?"会困住怪物 · 需留活口"
           :"堵路禁放 · 需留活口");
       ctx.font="900 11.5px 'Noto Sans SC',sans-serif";
       var pvW=ctx.measureText(pvText).width+18;
@@ -12678,6 +12717,7 @@ function draw(){
       (preview.ok?(" · 松手放置")
         :dReason==="gold"?" · 金币不足"
         :dReason==="enemy"?" · 怪物占位"
+        :dReason==="trapped"?" · 会困住怪物"
         :" · 堵路禁放");
     ctx.font="800 12px 'Noto Sans SC',sans-serif";
     var dW=ctx.measureText(dText).width+20;
