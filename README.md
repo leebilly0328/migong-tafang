@@ -2,7 +2,7 @@
 
 重工业机甲风迷宫塔防：塔就是墙，砌迷宫拉长怪物路线，减速集火守住终点。经典无限波次制，杀怪得分冲最高分；每日挑战成绩登上全球排名，和所有玩家同题竞技。
 
-**在线玩：[game.870328.xyz](https://game.870328.xyz/)**（镜像：[td.870328.xyz](https://td.870328.xyz/)）
+**在线玩：[td.870328.xyz](https://td.870328.xyz/)**（镜像：[game.870328.xyz](https://game.870328.xyz/)）
 
 **安卓版：[下载 APK v1.2](https://github.com/leebilly0328/migong-tafang/releases/download/v1.2/wuxian-tafang-v1.2.apk)**（[全部版本](https://github.com/leebilly0328/migong-tafang/releases)）
 
