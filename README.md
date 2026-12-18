@@ -13,12 +13,18 @@
   <img src="screenshots/02-branch-choice.jpg" alt="满级分支选择" width="260">
 </p>
 
-**成就墙**　**排行榜**　**结算**
+**成就墙**　**全球排名 · 每日挑战**　**结算**
 
 <p>
   <img src="screenshots/03-achievements.jpg" alt="成就墙" width="260">
-  <img src="screenshots/04-leaderboard.jpg" alt="排行榜" width="260">
+  <img src="screenshots/04-leaderboard.jpg" alt="全球排名 · 每日挑战" width="260">
   <img src="screenshots/05-settlement.jpg" alt="结算" width="260">
+</p>
+
+**PC 版**
+
+<p>
+  <img src="screenshots/06-pc-battle.jpg" alt="PC 版战斗画面" width="720">
 </p>
 
 ## 玩法
