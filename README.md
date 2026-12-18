@@ -4,6 +4,8 @@
 
 **在线玩：[game.870328.xyz](https://game.870328.xyz/)**（镜像：[td.870328.xyz](https://td.870328.xyz/)）
 
+**安卓版：[下载 APK v1.2](https://github.com/leebilly0328/migong-tafang/releases/download/v1.2/wuxian-tafang-v1.2.apk)**（[全部版本](https://github.com/leebilly0328/migong-tafang/releases)）
+
 ## 游戏画面
 
 **战斗 · Boss 进场**　**满级分支选择**
