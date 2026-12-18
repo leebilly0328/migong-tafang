@@ -6,13 +6,20 @@
 
 ## 游戏画面
 
-| 战斗 · Boss 进场 | 满级分支选择 |
-|---|---|
-| ![战斗](screenshots/01-battle.jpg) | ![分支选择](screenshots/02-branch-choice.jpg) |
+**战斗 · Boss 进场**　**满级分支选择**
 
-| 成就墙 | 排行榜 | 结算 |
-|---|---|---|
-| ![成就](screenshots/03-achievements.jpg) | ![排行榜](screenshots/04-leaderboard.jpg) | ![结算](screenshots/05-settlement.jpg) |
+<p>
+  <img src="screenshots/01-battle.jpg" alt="战斗 · Boss 进场" width="260">
+  <img src="screenshots/02-branch-choice.jpg" alt="满级分支选择" width="260">
+</p>
+
+**成就墙**　**排行榜**　**结算**
+
+<p>
+  <img src="screenshots/03-achievements.jpg" alt="成就墙" width="260">
+  <img src="screenshots/04-leaderboard.jpg" alt="排行榜" width="260">
+  <img src="screenshots/05-settlement.jpg" alt="结算" width="260">
+</p>
 
 ## 玩法
 
