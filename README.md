@@ -1,10 +1,10 @@
-# 无限塔防 · 正式版 v1.2 · by Billy
+# 无限塔防 · 正式版 v1.3 · by Billy
 
 重工业机甲风迷宫塔防：塔就是墙，砌迷宫拉长怪物路线，减速集火守住终点。经典无限波次制，杀怪得分冲最高分；每日挑战成绩登上全球排名，和所有玩家同题竞技。
 
 **在线玩：[td.870328.xyz](https://td.870328.xyz/)**（镜像：[game.870328.xyz](https://game.870328.xyz/)）
 
-**安卓版：[下载 APK v1.2](https://github.com/leebilly0328/migong-tafang/releases/download/v1.2/wuxian-tafang-v1.2.apk)**（[全部版本](https://github.com/leebilly0328/migong-tafang/releases)）
+**安卓版：[下载 APK v1.3](https://github.com/leebilly0328/migong-tafang/releases/download/v1.3/wuxian-tafang-v1.3.apk)**（[全部版本](https://github.com/leebilly0328/migong-tafang/releases)）
 
 ## 游戏画面
 
@@ -51,6 +51,12 @@
 
 - 移动端：棋盘满宽，六张彩色金属塔牌一排点选，拇指操作；页面可上下滑到完整塔按钮
 - PC 端：独立布局，棋盘吃满屏幕高度，右栏选塔/详情/技能；快捷键 1–6 选塔、Q/W/E 技能、F 循环加速、P/空格暂停、Esc 取消、右键卖塔
+
+## v1.3 更新（2026-12-19）
+
+- 修复漏怪扣命：移除终点护盾吸收，密集漏怪/Boss 全额扣命（普通 1 / 精英 2 / 霸主 5 / 深渊泰坦 6）
+- 续局存档：每波/切后台自动保存，进游戏可继续上局；每日挑战续局不重复占次数；异常兜底自动暂停保存
+- 每日挑战三组出入口轮换：按当日种子定组，同日所有玩家同图；普通模式出入口不变
 
 ## v1.2 更新（2026-12-18）
 
